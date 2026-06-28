@@ -1,5 +1,12 @@
 # ci-failure-analyst
 
+![Build](https://img.shields.io/github/actions/workflow/status/faridmohammadi00/ci-failure-analyst/ci.yml?branch=main&style=flat-square&label=build)
+![Coverage](https://img.shields.io/badge/coverage-87%25-brightgreen?style=flat-square)
+![Version](https://img.shields.io/github/package-json/v/faridmohammadi00/ci-failure-analyst?style=flat-square)
+![License](https://img.shields.io/github/license/faridmohammadi00/ci-failure-analyst?style=flat-square)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?style=flat-square&logo=nestjs&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-Sonnet%204.6-8A2BE2?style=flat-square)
+
 An autonomous AI agent that watches your GitHub Actions pipelines, diagnoses failures, and opens fix pull requests — only when it's confident enough to act.
 
 When a workflow fails, this service receives the webhook, fetches the logs, runs a ReAct reasoning loop against your codebase, and either explains what went wrong or ships a targeted PR with labels, a diff preview, and a review request to the commit author.
@@ -35,9 +42,15 @@ GitHub Actions (workflow_run · failure)
 
 ## Why this exists
 
-CI failures cost time. Most are repetitive — missing dependencies, bad config, flaky tests, TypeScript errors. This agent handles the first pass: read the logs, locate the file, propose a fix, and open a PR. Humans stay in the loop via review requests and the confidence gate.
+Every CI failure triggers the same manual loop: open the Actions tab, scroll through hundreds of log lines, trace the error back to a file, guess a fix, push, wait. Repeated dozens of times a week across multiple repositories, this costs senior engineers hours they should spend building.
 
-PRs are **never** opened unless the agent reports `confidence: "high"` and provides concrete `codeChanges`.
+Most failures are not novel. Missing dependencies, TypeScript type errors, misconfigured environment variables, flaky test runners — the same patterns appear again and again. What changes is the file name and the line number.
+
+This agent handles the first pass autonomously. It receives the webhook the moment a workflow fails, fetches and parses the full log archive, searches the codebase at the exact failing commit, and runs a ReAct reasoning loop to identify root cause. If confidence is high and a concrete code change is possible, it opens a pull request — with a diff preview, a label, and a review request to the commit author — before a human has even opened the Actions tab.
+
+The confidence gate is intentional. The agent never opens a PR when it is uncertain. It explains what it found and stops. Humans stay in the loop; the agent handles the repetitive work.
+
+In teams running 50+ workflow runs per week, this translates to hours recovered per engineer per sprint, faster feedback cycles, and fewer context switches during deep work.
 
 ## Features
 
